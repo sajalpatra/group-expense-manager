@@ -40,10 +40,10 @@ export default function GroupsScreen({ navigation }: any) {
     name: string;
   } | null>(null);
 
-  const loadData = async () => {
-    const user = await groupService.getCurrentUser();
+  const loadData = () => {
+    const user = groupService.getCurrentUser();
     setCurrentUser(user);
-    const userGroups = await groupService.getUserGroups();
+    const userGroups = groupService.getUserGroups();
     setGroups(userGroups);
   };
 
@@ -53,9 +53,9 @@ export default function GroupsScreen({ navigation }: any) {
     }, [])
   );
 
-  const onRefresh = async () => {
+  const onRefresh = () => {
     setRefreshing(true);
-    await loadData();
+    loadData();
     setRefreshing(false);
   };
 
@@ -73,7 +73,7 @@ export default function GroupsScreen({ navigation }: any) {
       setNewGroupName("");
       setNewGroupDescription("");
       setCreateDialogVisible(false);
-      await loadData();
+      loadData();
       Alert.alert("Success", "Group created successfully!");
     } catch (error) {
       Alert.alert("Error", "Failed to create group");
@@ -92,7 +92,7 @@ export default function GroupsScreen({ navigation }: any) {
       );
       setInviteCode("");
       setJoinDialogVisible(false);
-      await loadData();
+      loadData();
       Alert.alert("Success", `You joined "${group.name}"!`);
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to join group");

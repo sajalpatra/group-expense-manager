@@ -9,7 +9,7 @@ import {
   Button,
   ActivityIndicator,
 } from "react-native-paper";
-import { groupService } from "../../src/services/groupService";
+import { groupService } from "../../services/groupService";
 
 export default function Invite() {
   const { code } = useLocalSearchParams<{ code: string }>();
