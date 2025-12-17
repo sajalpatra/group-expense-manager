@@ -30,7 +30,7 @@ export interface Expense {
   totalAmount: number;
   date: string;
   category: ExpenseCategory;
-  distributionType: 'equal' | 'custom' | 'weighted';
+  distributionType: "equal" | "custom" | "weighted";
   notes?: string;
   createdAt: string;
 }
@@ -58,15 +58,15 @@ export interface Settlement {
   expenseId?: string;
 }
 
-export type ExpenseCategory = 
-  | 'Vegetables' 
-  | 'Fruits' 
-  | 'Dairy' 
-  | 'Snacks' 
-  | 'Beverages' 
-  | 'Groceries' 
-  | 'Meat' 
-  | 'Other';
+export type ExpenseCategory =
+  | "Vegetables"
+  | "Fruits"
+  | "Dairy"
+  | "Snacks"
+  | "Beverages"
+  | "Groceries"
+  | "Meat"
+  | "Other";
 
 export interface MemberBalance {
   memberId: string;

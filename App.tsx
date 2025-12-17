@@ -2,7 +2,10 @@ import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { ActivityIndicator, Text } from "react-native-paper";
 import { NavigationContainer } from "@react-navigation/native";
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
@@ -14,7 +17,7 @@ import {
 } from "lucide-react-native";
 import { ThemeProvider } from "./src/theme/theme";
 import { initDatabase } from "./src/database/database";
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
 // Screens
 import WelcomeScreen from "./src/screens/WelcomeScreen";
@@ -35,19 +38,19 @@ const Stack = createNativeStackNavigator();
 
 function TabNavigator() {
   const insets = useSafeAreaInsets();
-  
+
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { 
+        tabBarStyle: {
           height: 60 + insets.bottom,
           paddingBottom: insets.bottom,
           paddingTop: 8,
           borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
+          borderTopColor: "#E5E7EB",
           elevation: 8,
-          shadowColor: '#000',
+          shadowColor: "#000",
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.1,
           shadowRadius: 4,
@@ -109,16 +112,16 @@ export default function App() {
   useEffect(() => {
     async function initialize() {
       try {
-        await initDatabase();
-        
+        initDatabase();
+
         // Always check if user should see welcome screen
         const user = await groupService.getCurrentUser();
         const groups = await groupService.getUserGroups();
-        
+
         // Clean up orphaned members data if no groups exist
         if (groups.length === 0) {
-          const db = await SQLite.openDatabaseAsync('expenseManager.db');
-          await db.execAsync(`
+          const db = SQLite.openDatabaseSync("expenseManager.db");
+          db.execSync(`
             DELETE FROM settlements;
             DELETE FROM shares;
             DELETE FROM payments;
@@ -127,7 +130,7 @@ export default function App() {
           `);
           setShowWelcome(true);
         }
-        
+
         setIsLoading(false);
       } catch (err) {
         console.error("Failed to initialize database:", err);

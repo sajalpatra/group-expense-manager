@@ -1,6 +1,11 @@
-import db from '../database/database';
-import { Settlement, MemberBalance, SettlementSuggestion, Member } from '../types';
-import { memberService } from './memberService';
+import db from "../database/database";
+import {
+  Settlement,
+  MemberBalance,
+  SettlementSuggestion,
+  Member,
+} from "../types";
+import { memberService } from "./memberService";
 
 export const settlementService = {
   async getMemberBalances(): Promise<MemberBalance[]> {
@@ -10,30 +15,34 @@ export const settlementService = {
 
       for (const member of members) {
         // Calculate total paid
-        const paidResult = await db.getFirstAsync<{ total: number }>(
-          'SELECT COALESCE(SUM(amountPaid), 0) as total FROM payments WHERE memberId = ?',
+        const paidResult = db.getFirstSync<{ total: number }>(
+          "SELECT COALESCE(SUM(amountPaid), 0) as total FROM payments WHERE memberId = ?",
           [member.id]
         );
         const totalPaid = paidResult?.total || 0;
 
         // Calculate total owed
-        const owedResult = await db.getFirstAsync<{ total: number }>(
-          'SELECT COALESCE(SUM(amountOwed), 0) as total FROM shares WHERE memberId = ?',
+        const owedResult = db.getFirstSync<{ total: number }>(
+          "SELECT COALESCE(SUM(amountOwed), 0) as total FROM shares WHERE memberId = ?",
           [member.id]
         );
         const totalOwed = owedResult?.total || 0;
 
         // Calculate settlements (subtract what they've already settled)
-        const settledPaid = await db.getFirstAsync<{ total: number }>(
-          'SELECT COALESCE(SUM(amount), 0) as total FROM settlements WHERE fromMemberId = ?',
+        const settledPaid = db.getFirstSync<{ total: number }>(
+          "SELECT COALESCE(SUM(amount), 0) as total FROM settlements WHERE fromMemberId = ?",
           [member.id]
         );
-        const settledReceived = await db.getFirstAsync<{ total: number }>(
-          'SELECT COALESCE(SUM(amount), 0) as total FROM settlements WHERE toMemberId = ?',
+        const settledReceived = db.getFirstSync<{ total: number }>(
+          "SELECT COALESCE(SUM(amount), 0) as total FROM settlements WHERE toMemberId = ?",
           [member.id]
         );
 
-        const netBalance = (totalPaid - totalOwed) + (settledReceived?.total || 0) - (settledPaid?.total || 0);
+        const netBalance =
+          totalPaid -
+          totalOwed +
+          (settledReceived?.total || 0) -
+          (settledPaid?.total || 0);
 
         balances.push({
           memberId: member.id,
@@ -46,7 +55,7 @@ export const settlementService = {
 
       return balances.sort((a, b) => b.netBalance - a.netBalance);
     } catch (error) {
-      console.error('Error calculating balances:', error);
+      console.error("Error calculating balances:", error);
       return [];
     }
   },
@@ -55,31 +64,36 @@ export const settlementService = {
     try {
       const balances = await this.getMemberBalances();
       const members = await memberService.getAllMembers();
-      
+
       // Separate debtors (negative balance) and creditors (positive balance)
-      const debtors = balances.filter(b => b.netBalance < 0).map(b => ({
-        ...b,
-        amount: Math.abs(b.netBalance)
-      }));
-      
-      const creditors = balances.filter(b => b.netBalance > 0).map(b => ({
-        ...b,
-        amount: b.netBalance
-      }));
+      const debtors = balances
+        .filter((b) => b.netBalance < 0)
+        .map((b) => ({
+          ...b,
+          amount: Math.abs(b.netBalance),
+        }));
+
+      const creditors = balances
+        .filter((b) => b.netBalance > 0)
+        .map((b) => ({
+          ...b,
+          amount: b.netBalance,
+        }));
 
       const settlements: SettlementSuggestion[] = [];
-      let i = 0, j = 0;
+      let i = 0,
+        j = 0;
 
       // Greedy algorithm for minimal transactions
       while (i < debtors.length && j < creditors.length) {
         const debtor = debtors[i];
         const creditor = creditors[j];
-        
+
         const settlementAmount = Math.min(debtor.amount, creditor.amount);
-        
-        const fromMember = members.find(m => m.id === debtor.memberId)!;
-        const toMember = members.find(m => m.id === creditor.memberId)!;
-        
+
+        const fromMember = members.find((m) => m.id === debtor.memberId)!;
+        const toMember = members.find((m) => m.id === creditor.memberId)!;
+
         settlements.push({
           from: fromMember,
           to: toMember,
@@ -95,32 +109,43 @@ export const settlementService = {
 
       return settlements;
     } catch (error) {
-      console.error('Error calculating optimal settlements:', error);
+      console.error("Error calculating optimal settlements:", error);
       return [];
     }
   },
 
-  async recordSettlement(fromMemberId: string, toMemberId: string, amount: number): Promise<void> {
+  recordSettlement(
+    fromMemberId: string,
+    toMemberId: string,
+    amount: number
+  ): void {
     const id = `settlement_${Date.now()}_${Math.random()}`;
     const settledAt = new Date().toISOString();
 
-    await db.runAsync(
-      'INSERT INTO settlements (id, fromMemberId, toMemberId, amount, settledAt) VALUES (?, ?, ?, ?, ?)',
+    db.runSync(
+      "INSERT INTO settlements (id, fromMemberId, toMemberId, amount, settledAt) VALUES (?, ?, ?, ?, ?)",
       [id, fromMemberId, toMemberId, amount, settledAt]
     );
   },
 
   async settleAll(): Promise<void> {
     const settlements = await this.getOptimalSettlements();
-    
+
     for (const settlement of settlements) {
-      await this.recordSettlement(settlement.from.id, settlement.to.id, settlement.amount);
+      this.recordSettlement(
+        settlement.from.id,
+        settlement.to.id,
+        settlement.amount
+      );
     }
   },
 
-  async getSettlementHistory(): Promise<(Settlement & { fromName: string; toName: string })[]> {
+  getSettlementHistory(): (Settlement & {
+    fromName: string;
+    toName: string;
+  })[] {
     try {
-      const settlements = await db.getAllAsync<any>(
+      const settlements = db.getAllSync<any>(
         `SELECT s.*, 
                 m1.name as fromName, 
                 m2.name as toName
@@ -131,7 +156,7 @@ export const settlementService = {
       );
       return settlements;
     } catch (error) {
-      console.error('Error fetching settlement history:', error);
+      console.error("Error fetching settlement history:", error);
       return [];
     }
   },

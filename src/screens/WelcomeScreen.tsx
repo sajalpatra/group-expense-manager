@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Image } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from "react";
+import { View, StyleSheet, ScrollView, Image } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Title,
   Paragraph,
@@ -9,10 +9,17 @@ import {
   TextInput,
   Dialog,
   Portal,
-} from 'react-native-paper';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Users, Receipt, TrendingUp, CheckCircle, Sparkles, Shield } from 'lucide-react-native';
-import { groupService } from '../services/groupService';
+} from "react-native-paper";
+import { LinearGradient } from "expo-linear-gradient";
+import {
+  Users,
+  Receipt,
+  TrendingUp,
+  CheckCircle,
+  Sparkles,
+  Shield,
+} from "lucide-react-native";
+import { groupService } from "../services/groupService";
 
 interface WelcomeScreenProps {
   onComplete: () => void;
@@ -21,10 +28,10 @@ interface WelcomeScreenProps {
 export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
   const [createDialogVisible, setCreateDialogVisible] = useState(false);
   const [joinDialogVisible, setJoinDialogVisible] = useState(false);
-  const [userName, setUserName] = useState('');
-  const [groupName, setGroupName] = useState('');
-  const [groupDescription, setGroupDescription] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
+  const [userName, setUserName] = useState("");
+  const [groupName, setGroupName] = useState("");
+  const [groupDescription, setGroupDescription] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleCreateGroup = async () => {
@@ -34,17 +41,17 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
 
     try {
       setLoading(true);
-      
+
       // Update user name
       await groupService.updateCurrentUserName(userName.trim());
-      
+
       // Create group
       await groupService.createGroup(groupName.trim(), groupDescription.trim());
-      
+
       setCreateDialogVisible(false);
       onComplete();
     } catch (error) {
-      console.error('Error creating group:', error);
+      console.error("Error creating group:", error);
     } finally {
       setLoading(false);
     }
@@ -57,26 +64,26 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
 
     try {
       setLoading(true);
-      
+
       // Update user name
       await groupService.updateCurrentUserName(userName.trim());
-      
+
       // Join group
       await groupService.joinGroup(inviteCode.trim().toUpperCase());
-      
+
       setJoinDialogVisible(false);
       onComplete();
     } catch (error: any) {
-      alert(error.message || 'Failed to join group');
+      alert(error.message || "Failed to join group");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <LinearGradient
-        colors={['#7C3AED', '#A78BFA', '#C4B5FD']}
+        colors={["#7C3AED", "#A78BFA", "#C4B5FD"]}
         style={styles.gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -158,7 +165,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
                 <Paragraph style={styles.ctaDescription}>
                   Create a new group or join an existing one with an invite code
                 </Paragraph>
-                
+
                 <Button
                   mode="contained"
                   onPress={() => setCreateDialogVisible(true)}
@@ -167,7 +174,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
                 >
                   Create New Group
                 </Button>
-                
+
                 <Button
                   mode="outlined"
                   onPress={() => setJoinDialogVisible(true)}
@@ -183,7 +190,10 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
 
         {/* Create Group Dialog */}
         <Portal>
-          <Dialog visible={createDialogVisible} onDismiss={() => setCreateDialogVisible(false)}>
+          <Dialog
+            visible={createDialogVisible}
+            onDismiss={() => setCreateDialogVisible(false)}
+          >
             <Dialog.Title>Create Your Group</Dialog.Title>
             <Dialog.Content>
               <TextInput
@@ -214,11 +224,14 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
               />
             </Dialog.Content>
             <Dialog.Actions>
-              <Button onPress={() => setCreateDialogVisible(false)} disabled={loading}>
+              <Button
+                onPress={() => setCreateDialogVisible(false)}
+                disabled={loading}
+              >
                 Cancel
               </Button>
-              <Button 
-                onPress={handleCreateGroup} 
+              <Button
+                onPress={handleCreateGroup}
                 disabled={!userName.trim() || !groupName.trim() || loading}
                 loading={loading}
               >
@@ -228,7 +241,10 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
           </Dialog>
 
           {/* Join Group Dialog */}
-          <Dialog visible={joinDialogVisible} onDismiss={() => setJoinDialogVisible(false)}>
+          <Dialog
+            visible={joinDialogVisible}
+            onDismiss={() => setJoinDialogVisible(false)}
+          >
             <Dialog.Title>Join a Group</Dialog.Title>
             <Dialog.Content>
               <TextInput
@@ -254,11 +270,14 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
               </Paragraph>
             </Dialog.Content>
             <Dialog.Actions>
-              <Button onPress={() => setJoinDialogVisible(false)} disabled={loading}>
+              <Button
+                onPress={() => setJoinDialogVisible(false)}
+                disabled={loading}
+              >
                 Cancel
               </Button>
-              <Button 
-                onPress={handleJoinGroup} 
+              <Button
+                onPress={handleJoinGroup}
                 disabled={!userName.trim() || !inviteCode.trim() || loading}
                 loading={loading}
               >
@@ -284,107 +303,107 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   heroSection: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingTop: 60,
     paddingBottom: 40,
     paddingHorizontal: 20,
   },
   iconContainer: {
-    position: 'relative',
+    position: "relative",
     marginBottom: 28,
   },
   iconCircle: {
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.2,
     shadowRadius: 16,
     elevation: 8,
     borderWidth: 4,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: "rgba(255, 255, 255, 0.4)",
   },
   sparkle1: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     right: -5,
   },
   sparkle2: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 10,
     left: -5,
   },
   badgeContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 16,
     gap: 12,
   },
   badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
     gap: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderColor: "rgba(255, 255, 255, 0.3)",
   },
   badgeText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   heroTitle: {
     fontSize: 36,
-    fontWeight: '800',
-    color: '#fff',
-    textAlign: 'center',
+    fontWeight: "800",
+    color: "#fff",
+    textAlign: "center",
     marginBottom: 12,
     letterSpacing: 0.5,
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowColor: "rgba(0, 0, 0, 0.2)",
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
   heroSubtitle: {
     fontSize: 18,
-    color: 'rgba(255, 255, 255, 0.95)',
-    textAlign: 'center',
+    color: "rgba(255, 255, 255, 0.95)",
+    textAlign: "center",
     lineHeight: 26,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   featuresContainer: {
     paddingHorizontal: 20,
     marginBottom: 30,
   },
   featureRow: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    flexDirection: "row",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 24,
     marginBottom: 16,
-    alignItems: 'center',
-    shadowColor: '#7C3AED',
+    alignItems: "center",
+    shadowColor: "#7C3AED",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 5,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.1)',
+    borderColor: "rgba(124, 58, 237, 0.1)",
   },
   featureIcon: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#EDE9FE',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#EDE9FE",
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 16,
-    shadowColor: '#7C3AED',
+    shadowColor: "#7C3AED",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -395,40 +414,40 @@ const styles = StyleSheet.create({
   },
   featureTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     marginBottom: 4,
-    color: '#1F1F1F',
+    color: "#1F1F1F",
   },
   featureDescription: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
     lineHeight: 20,
   },
   ctaContainer: {
     paddingHorizontal: 20,
   },
   ctaCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     elevation: 8,
     borderRadius: 24,
-    shadowColor: '#7C3AED',
+    shadowColor: "#7C3AED",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.1)',
+    borderColor: "rgba(124, 58, 237, 0.1)",
   },
   ctaTitle: {
     fontSize: 26,
-    fontWeight: '700',
-    textAlign: 'center',
+    fontWeight: "700",
+    textAlign: "center",
     marginBottom: 10,
-    color: '#111827',
+    color: "#111827",
   },
   ctaDescription: {
     fontSize: 16,
-    textAlign: 'center',
-    color: '#6B7280',
+    textAlign: "center",
+    color: "#6B7280",
     marginBottom: 28,
     lineHeight: 24,
     paddingHorizontal: 8,
@@ -440,7 +459,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   secondaryButton: {
-    borderColor: '#7C3AED',
+    borderColor: "#7C3AED",
     borderWidth: 2,
     paddingVertical: 8,
     borderRadius: 12,
@@ -450,7 +469,7 @@ const styles = StyleSheet.create({
   },
   hintText: {
     fontSize: 13,
-    color: '#666',
-    fontStyle: 'italic',
+    color: "#666",
+    fontStyle: "italic",
   },
 });

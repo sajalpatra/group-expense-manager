@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Alert } from "react-native";
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Card, Title, Paragraph, Button, ActivityIndicator } from "react-native-paper";
+import {
+  Card,
+  Title,
+  Paragraph,
+  Button,
+  ActivityIndicator,
+} from "react-native-paper";
 import { groupService } from "../../src/services/groupService";
 
 export default function Invite() {
@@ -24,7 +30,9 @@ export default function Invite() {
         return;
       }
 
-      const groupData = await groupService.getGroupByInviteCode(code.toUpperCase());
+      const groupData = await groupService.getGroupByInviteCode(
+        code.toUpperCase()
+      );
       if (!groupData) {
         setError("Invalid invite code");
       } else {
@@ -62,7 +70,9 @@ export default function Invite() {
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" />
-            <Paragraph style={styles.loadingText}>Loading group info...</Paragraph>
+            <Paragraph style={styles.loadingText}>
+              Loading group info...
+            </Paragraph>
           </View>
         ) : error ? (
           <Card style={styles.card}>
@@ -91,7 +101,9 @@ export default function Invite() {
               {group?.description && (
                 <View style={styles.groupInfo}>
                   <Paragraph style={styles.label}>Description:</Paragraph>
-                  <Paragraph style={styles.description}>{group.description}</Paragraph>
+                  <Paragraph style={styles.description}>
+                    {group.description}
+                  </Paragraph>
                 </View>
               )}
               <View style={styles.codeContainer}>

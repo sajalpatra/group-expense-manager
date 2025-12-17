@@ -1,6 +1,13 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Share, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useEffect, useState, useCallback } from "react";
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  RefreshControl,
+  Share,
+  Alert,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Card,
   Title,
@@ -13,22 +20,25 @@ import {
   TextInput,
   Chip,
   List,
-} from 'react-native-paper';
-import { useFocusEffect } from '@react-navigation/native';
-import { Users, Copy, Share2 } from 'lucide-react-native';
-import { groupService } from '../services/groupService';
-import { Group } from '../types';
-import * as Clipboard from 'expo-clipboard';
+} from "react-native-paper";
+import { useFocusEffect } from "@react-navigation/native";
+import { Users, Copy, Share2 } from "lucide-react-native";
+import { groupService } from "../services/groupService";
+import { Group } from "../types";
+import * as Clipboard from "expo-clipboard";
 
 export default function GroupsScreen({ navigation }: any) {
   const [groups, setGroups] = useState<Group[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [createDialogVisible, setCreateDialogVisible] = useState(false);
   const [joinDialogVisible, setJoinDialogVisible] = useState(false);
-  const [newGroupName, setNewGroupName] = useState('');
-  const [newGroupDescription, setNewGroupDescription] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
-  const [currentUser, setCurrentUser] = useState<{ id: string; name: string } | null>(null);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [newGroupDescription, setNewGroupDescription] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [currentUser, setCurrentUser] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   const loadData = async () => {
     const user = await groupService.getCurrentUser();
@@ -51,42 +61,47 @@ export default function GroupsScreen({ navigation }: any) {
 
   const handleCreateGroup = async () => {
     if (!newGroupName.trim()) {
-      Alert.alert('Error', 'Please enter a group name');
+      Alert.alert("Error", "Please enter a group name");
       return;
     }
 
     try {
-      await groupService.createGroup(newGroupName.trim(), newGroupDescription.trim());
-      setNewGroupName('');
-      setNewGroupDescription('');
+      await groupService.createGroup(
+        newGroupName.trim(),
+        newGroupDescription.trim()
+      );
+      setNewGroupName("");
+      setNewGroupDescription("");
       setCreateDialogVisible(false);
       await loadData();
-      Alert.alert('Success', 'Group created successfully!');
+      Alert.alert("Success", "Group created successfully!");
     } catch (error) {
-      Alert.alert('Error', 'Failed to create group');
+      Alert.alert("Error", "Failed to create group");
     }
   };
 
   const handleJoinGroup = async () => {
     if (!inviteCode.trim()) {
-      Alert.alert('Error', 'Please enter an invite code');
+      Alert.alert("Error", "Please enter an invite code");
       return;
     }
 
     try {
-      const group = await groupService.joinGroup(inviteCode.trim().toUpperCase());
-      setInviteCode('');
+      const group = await groupService.joinGroup(
+        inviteCode.trim().toUpperCase()
+      );
+      setInviteCode("");
       setJoinDialogVisible(false);
       await loadData();
-      Alert.alert('Success', `You joined "${group.name}"!`);
+      Alert.alert("Success", `You joined "${group.name}"!`);
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to join group');
+      Alert.alert("Error", error.message || "Failed to join group");
     }
   };
 
   const copyInviteCode = async (code: string) => {
     await Clipboard.setStringAsync(code);
-    Alert.alert('Copied!', `Invite code "${code}" copied to clipboard`);
+    Alert.alert("Copied!", `Invite code "${code}" copied to clipboard`);
   };
 
   const shareInviteCode = async (group: Group) => {
@@ -96,25 +111,28 @@ export default function GroupsScreen({ navigation }: any) {
         title: `Join ${group.name}`,
       });
     } catch (error) {
-      console.error('Error sharing:', error);
+      console.error("Error sharing:", error);
     }
   };
 
   const viewGroupDetails = (group: Group) => {
-    navigation.navigate('GroupDetails', { groupId: group.id });
+    navigation.navigate("GroupDetails", { groupId: group.id });
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.container}>
         <ScrollView
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.header}>
             <Title style={styles.title}>My Groups</Title>
             <Paragraph style={styles.subtitle}>
-              {currentUser?.name} • {groups.length} group{groups.length !== 1 ? 's' : ''}
+              {currentUser?.name} • {groups.length} group
+              {groups.length !== 1 ? "s" : ""}
             </Paragraph>
           </View>
 
@@ -145,13 +163,19 @@ export default function GroupsScreen({ navigation }: any) {
             </Card>
           ) : (
             groups.map((group) => (
-              <Card key={group.id} style={styles.groupCard} onPress={() => viewGroupDetails(group)}>
+              <Card
+                key={group.id}
+                style={styles.groupCard}
+                onPress={() => viewGroupDetails(group)}
+              >
                 <Card.Content>
                   <View style={styles.groupHeader}>
                     <View style={styles.groupInfo}>
                       <Title style={styles.groupName}>{group.name}</Title>
                       {group.description && (
-                        <Paragraph style={styles.groupDescription}>{group.description}</Paragraph>
+                        <Paragraph style={styles.groupDescription}>
+                          {group.description}
+                        </Paragraph>
                       )}
                     </View>
                     <IconButton
@@ -163,8 +187,13 @@ export default function GroupsScreen({ navigation }: any) {
 
                   <View style={styles.inviteSection}>
                     <View style={styles.inviteCodeContainer}>
-                      <Paragraph style={styles.inviteLabel}>Invite Code:</Paragraph>
-                      <Chip style={styles.inviteCodeChip} textStyle={styles.inviteCodeText}>
+                      <Paragraph style={styles.inviteLabel}>
+                        Invite Code:
+                      </Paragraph>
+                      <Chip
+                        style={styles.inviteCodeChip}
+                        textStyle={styles.inviteCodeText}
+                      >
                         {group.inviteCode}
                       </Chip>
                     </View>
@@ -193,13 +222,13 @@ export default function GroupsScreen({ navigation }: any) {
           icon="plus"
           actions={[
             {
-              icon: 'account-multiple-plus',
-              label: 'Join Group',
+              icon: "account-multiple-plus",
+              label: "Join Group",
               onPress: () => setJoinDialogVisible(true),
             },
             {
-              icon: 'plus',
-              label: 'Create Group',
+              icon: "plus",
+              label: "Create Group",
               onPress: () => setCreateDialogVisible(true),
             },
           ]}
@@ -212,7 +241,10 @@ export default function GroupsScreen({ navigation }: any) {
 
         {/* Create Group Dialog */}
         <Portal>
-          <Dialog visible={createDialogVisible} onDismiss={() => setCreateDialogVisible(false)}>
+          <Dialog
+            visible={createDialogVisible}
+            onDismiss={() => setCreateDialogVisible(false)}
+          >
             <Dialog.Title>Create New Group</Dialog.Title>
             <Dialog.Content>
               <TextInput
@@ -233,13 +265,18 @@ export default function GroupsScreen({ navigation }: any) {
               />
             </Dialog.Content>
             <Dialog.Actions>
-              <Button onPress={() => setCreateDialogVisible(false)}>Cancel</Button>
+              <Button onPress={() => setCreateDialogVisible(false)}>
+                Cancel
+              </Button>
               <Button onPress={handleCreateGroup}>Create</Button>
             </Dialog.Actions>
           </Dialog>
 
           {/* Join Group Dialog */}
-          <Dialog visible={joinDialogVisible} onDismiss={() => setJoinDialogVisible(false)}>
+          <Dialog
+            visible={joinDialogVisible}
+            onDismiss={() => setJoinDialogVisible(false)}
+          >
             <Dialog.Title>Join Group</Dialog.Title>
             <Dialog.Content>
               <Paragraph style={styles.dialogText}>
@@ -256,7 +293,9 @@ export default function GroupsScreen({ navigation }: any) {
               />
             </Dialog.Content>
             <Dialog.Actions>
-              <Button onPress={() => setJoinDialogVisible(false)}>Cancel</Button>
+              <Button onPress={() => setJoinDialogVisible(false)}>
+                Cancel
+              </Button>
               <Button onPress={handleJoinGroup}>Join</Button>
             </Dialog.Actions>
           </Dialog>
@@ -269,7 +308,7 @@ export default function GroupsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   container: {
     flex: 1,
@@ -283,11 +322,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   subtitle: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
     marginTop: 4,
   },
   emptyCard: {
@@ -295,23 +334,23 @@ const styles = StyleSheet.create({
     elevation: 4,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: '#EDE9FE',
+    borderColor: "#EDE9FE",
   },
   emptyText: {
     fontSize: 18,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 8,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
+    color: "#666",
+    textAlign: "center",
     marginBottom: 20,
   },
   emptyButtons: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   emptyButton: {
     flex: 1,
@@ -320,17 +359,17 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     elevation: 4,
     borderRadius: 16,
-    shadowColor: '#7C3AED',
+    shadowColor: "#7C3AED",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
     shadowRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.08)',
+    borderColor: "rgba(124, 58, 237, 0.08)",
   },
   groupHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 12,
   },
   groupInfo: {
@@ -338,45 +377,45 @@ const styles = StyleSheet.create({
   },
   groupName: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   groupDescription: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
     marginTop: 4,
   },
   inviteSection: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#F5F5F5',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#F5F5F5",
     padding: 12,
     borderRadius: 8,
   },
   inviteCodeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   inviteLabel: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
   },
   inviteCodeChip: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: "#7C3AED",
     elevation: 2,
   },
   inviteCodeText: {
-    color: '#fff',
-    fontWeight: '700',
+    color: "#fff",
+    fontWeight: "700",
     fontSize: 17,
     letterSpacing: 2,
   },
   inviteActions: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   fab: {
-    position: 'absolute',
+    position: "absolute",
     right: 16,
     bottom: 16,
   },
@@ -385,7 +424,7 @@ const styles = StyleSheet.create({
   },
   dialogText: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
     marginBottom: 16,
   },
 });

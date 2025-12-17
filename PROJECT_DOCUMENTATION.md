@@ -7,29 +7,34 @@ A production-ready React Native (Expo) app for managing group expenses with adva
 ### ✅ Core Features
 
 #### 1. **Member Management**
+
 - Default members: Suman, Sajal, Surya, Deep, Radhey
 - Add/rename/deactivate members dynamically
 - Member profiles with detailed transaction history
 - Real-time balance tracking
 
 #### 2. **Expense Management**
+
 - Add expenses with title, amount, date, category
 - Multiple payers supported (split who paid what)
 - Rich category system: Vegetables, Fruits, Dairy, Snacks, Beverages, Groceries, Meat, Other
 - Notes and descriptions
 
 #### 3. **Distribution Modes**
+
 - **Equal Distribution**: Split equally among selected members
 - **Custom Distribution**: Manually define individual shares
 - Smart validation to ensure amounts match
 
 #### 4. **Smart Settlement Engine**
+
 - Automatic calculation of who owes whom
 - Minimal transaction optimization (greedy algorithm)
 - "Settle All" one-tap feature
 - Clear settlement suggestions: "Pay X → Y ₹amount"
 
 #### 5. **Expense History**
+
 - Chronological list of all expenses
 - Search functionality
 - Filter by category, date, member
@@ -37,6 +42,7 @@ A production-ready React Native (Expo) app for managing group expenses with adva
 - Delete expenses
 
 #### 6. **Analytics & Insights** 📊
+
 - Total spent by each member
 - Net balance calculations (Paid − Owed)
 - **Pie Chart**: Spending by category
@@ -45,11 +51,13 @@ A production-ready React Native (Expo) app for managing group expenses with adva
 - Smart insights (top spender, most common category)
 
 #### 7. **Member Profile Screen**
+
 - Total paid/owed/net balance per member
 - Transaction history
 - Visual balance indicators (green/red)
 
 #### 8. **Beautiful UI/UX** 🎨
+
 - Material Design 3 (React Native Paper)
 - Dark mode support (system-based)
 - Smooth animations
@@ -60,31 +68,37 @@ A production-ready React Native (Expo) app for managing group expenses with adva
 ## 📦 Tech Stack
 
 ### Core
+
 - **Expo SDK 54**
 - **React Native**
 - **TypeScript**
 - **React Navigation** (Bottom Tabs + Stack)
 
 ### UI Libraries
+
 - **React Native Paper** - Material Design components
 - **Lucide React Native** - Beautiful icons
 - **React Native Gesture Handler** - Gesture interactions
 - **React Native Reanimated** - Smooth animations
 
 ### Data & Storage
+
 - **Expo SQLite** - Local database
 - Structured schema for Members, Expenses, Payments, Shares, Settlements
 
 ### Forms & Validation
+
 - **React Hook Form** - Form management
 - **Zod** - Schema validation
 - **@hookform/resolvers** - Integration
 
 ### Charts & Visualization
+
 - **react-native-gifted-charts** - Pie & Bar charts
 - **react-native-svg** - SVG support
 
 ### Other
+
 - **date-fns** - Date formatting
 - **expo-file-system** - File operations
 - **expo-sharing** - Share functionality
@@ -121,6 +135,7 @@ pg_app/
 ## 🗄️ Database Schema
 
 ### Tables
+
 1. **members** - Member information
 2. **expenses** - Expense records
 3. **payments** - Who paid what amount
@@ -130,7 +145,9 @@ pg_app/
 ## 🎯 Key Algorithms
 
 ### Settlement Optimization
+
 Uses a greedy algorithm to minimize the number of transactions needed to settle all debts:
+
 1. Separate members into debtors (negative balance) and creditors (positive balance)
 2. Match largest debt with largest credit
 3. Repeat until all settled
@@ -138,11 +155,13 @@ Uses a greedy algorithm to minimize the number of transactions needed to settle 
 ## 🚀 Getting Started
 
 ### Installation
+
 ```bash
 npm install --legacy-peer-deps
 ```
 
 ### Run
+
 ```bash
 npx expo start
 ```

@@ -1,20 +1,20 @@
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
-const db = SQLite.openDatabaseSync('expenseManager.db');
+const db = SQLite.openDatabaseSync("expenseManager.db");
 
 const generateInviteCode = (): string => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Removed confusing characters
-  let code = '';
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Removed confusing characters
+  let code = "";
   for (let i = 0; i < 8; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return code;
 };
 
-export const initDatabase = async () => {
+export const initDatabase = () => {
   try {
     // Current User table (stores the current user's info)
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS current_user (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -23,7 +23,7 @@ export const initDatabase = async () => {
     `);
 
     // Groups table
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS groups (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -36,7 +36,7 @@ export const initDatabase = async () => {
     `);
 
     // Group Members table
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS group_members (
         id TEXT PRIMARY KEY,
         groupId TEXT NOT NULL,
@@ -49,7 +49,7 @@ export const initDatabase = async () => {
     `);
 
     // Members table
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS members (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -59,7 +59,7 @@ export const initDatabase = async () => {
     `);
 
     // Expenses table
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS expenses (
         id TEXT PRIMARY KEY,
         title TEXT NOT NULL,
@@ -73,7 +73,7 @@ export const initDatabase = async () => {
     `);
 
     // Payments table (who paid)
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS payments (
         id TEXT PRIMARY KEY,
         expenseId TEXT NOT NULL,
@@ -85,7 +85,7 @@ export const initDatabase = async () => {
     `);
 
     // Shares table (who owes)
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS shares (
         id TEXT PRIMARY KEY,
         expenseId TEXT NOT NULL,
@@ -97,7 +97,7 @@ export const initDatabase = async () => {
     `);
 
     // Settlements table
-    await db.execAsync(`
+    db.execSync(`
       CREATE TABLE IF NOT EXISTS settlements (
         id TEXT PRIMARY KEY,
         fromMemberId TEXT NOT NULL,
@@ -112,20 +112,20 @@ export const initDatabase = async () => {
     `);
 
     // Initialize current user if none exists
-    const users = await db.getAllAsync('SELECT * FROM current_user');
+    const users = db.getAllSync("SELECT * FROM current_user");
     if (users.length === 0) {
       const userId = `user_${Date.now()}`;
       const now = new Date().toISOString();
-      await db.runAsync(
-        'INSERT INTO current_user (id, name, createdAt) VALUES (?, ?, ?)',
-        [userId, 'You', now]
+      db.runSync(
+        "INSERT INTO current_user (id, name, createdAt) VALUES (?, ?, ?)",
+        [userId, "You", now]
       );
       // Note: Default group creation moved to WelcomeScreen
     }
 
-    console.log('Database initialized successfully');
+    console.log("Database initialized successfully");
   } catch (error) {
-    console.error('Database initialization error:', error);
+    console.error("Database initialization error:", error);
     throw error;
   }
 };
